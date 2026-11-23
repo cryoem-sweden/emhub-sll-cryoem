@@ -90,7 +90,6 @@ function onInvoiceSave() {
 
     var attrs = {
         id: {{ user.id }},
-        pi_id: {{ user.pi_id|tojson }},  // update_user resets pi_id if it is missing
         extra: {invoice: invoice}        // merged into the existing extra
     };
 
