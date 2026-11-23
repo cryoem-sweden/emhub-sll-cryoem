@@ -87,6 +87,8 @@
 
    /* Create Calendar */
     calendar = createCalendar();
+    // SLL: week starts on Monday
+    calendar.setOption('firstDay', 1);
     calendar.render();
 
     on_bookings_created = function (jsonResponse){
