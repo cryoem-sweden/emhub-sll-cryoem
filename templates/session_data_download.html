@@ -1,0 +1,82 @@
+{# SLL: Data Download card for session_content.html (not in core): data    #}
+{# folder and credentials for data.cryoem.se, deletion warning. Uses        #}
+{# 'deletion_days' and 'errors' from core's session_details content.        #}
+<div class="col-12">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-header-title"> Data Download </h3>
+        </div>
+
+        <div class="card-body">
+            <div class="col-12">
+            {% if not errors %}
+                {% set username = session.name %}
+                {% set extra = session.extra %}
+                {% set password = extra['data_user_password'] %}
+
+                <div class="row">
+                    <div class="col-12">
+                        <div class="row">
+                            <h4 class="col-3">Data Path: </h4>
+                            <div class="col-9">
+                                <p>
+                                    <strong>{{ extra['data_folder'] }}</strong>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <h4 class="col-3">Credentials: </h4>
+                            <div class="col-9">
+                                <p>
+                                    username: <strong>{{ username }}</strong> <br/>
+                                    password: <strong>{{ password }}</strong>
+                                </p>
+                            </div>
+                        </div>
+
+                        <h4>Instructions: </h4>
+                        <p>
+                            You can use the terminal / command line with rsync to download your data such as:
+                        </p>
+
+                        <p>
+                            <strong>rsync -rltv {{ username }}@data.cryoem.se:data/  /your/local/storage/path</strong>
+                        </p>
+                        <p>
+                            or you can use a GUI based program such as FileZilla and then use </p>
+                        <p>
+                            Host: sftp://data.cryoem.se <br/>
+                            Username: {{ username }} <br/>
+                            Password: {{ password }} <br/>
+                            Port: (can be left blank) <br/>
+                        </p>
+                        <div class="alert alert-danger" role="alert">
+                          <h4 class="alert-heading">Data Deletion</h4>
+                          <hr>
+                            {% if deletion_days <= 0 %}
+                                <p class="mb-0">Data storage has <strong>EXPIRED</strong>!!! It might be already <strong>DELETED</strong> or will be shortly.</p>
+                            {% else %}
+                                <p class="mb-0">Please download the data as soon as possible! It will be <strong>DELETED in {{ deletion_days }} days</strong>!!!.</p>
+                            {% endif %}
+                        </div>
+
+                        {% include "facility_acknoledgements.html" %}
+
+                    </div>
+                </div>
+
+            {% else %}
+                <div class="alert alert-danger" role="alert">
+                  <h4 class="alert-heading">Errors</h4>
+                  <hr>
+                    <ul>
+                        {% for e in errors %}
+                            <li>{{ e }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
