@@ -830,6 +830,9 @@ Tested locally on the 2.0 checkout (not offline, real local server):
 8. Projects list in old layout (2026-09-28)
 =============================================
 
+**Superseded (2026-12-16):** the override is removed, core's projects list
+is used (see section 16).
+
 ``templates/projects_list_table.html`` overrides the core table: columns id,
 created, status, user/pi, title, last updated, last updated by, sessions,
 actions. Set in ``config:projects`` by the fix script:
@@ -841,6 +844,9 @@ actions. Set in ``config:projects`` by the fix script:
 
 9. Sessions list in 0.6.2 layout (2026-09-28)
 ===============================================
+
+**Superseded (2026-12-16):** the override is removed, core's sessions
+list is used (see section 16).
  
 ``templates/sessions_list.html`` overrides the core list:
 columns id, name, start, microscope, status, booking_id, project,
@@ -853,6 +859,9 @@ owner (full name), operator, extra, actions (delete only, admins).
  
 10. Session page: acquisition card (2026-09-28)
 =================================================
+
+**Superseded (2026-12-16):** ``session_content.html`` is core's again plus
+the SLL Data Download card (see section 16).
  
 ``templates/session_content.html``: acquisition values (voltage,
 magnification, pixel size, dose, cs) shown as a table card in the left
@@ -925,6 +934,9 @@ and 7348 missing). Old periods are not corrected; periods still active on
  
 14. Users groups cards on laptops (2026-09-30)
 ===============================================
+
+**Superseded (2026-12-16):** the override is deleted, core's cards are
+used (see section 16).
  
 ``templates/users_groups_cards.html``: buttons in one line (``col-auto`` +
 ``d-flex``), name and e-mail stacked in one column, so the cards don't
@@ -975,6 +987,50 @@ Notes
   because the form no longer holds e-mail domains.
   Maybe that is a function worth taking over into core.
  
+16. Sync with core devel (2026-12-16)
+=======================================
+
+All template overrides were compared with core ``devel`` (up to
+``a716e2fc``, ``2.0.0-rc261215``) and reduced to core plus the SLL parts.
+This repo now needs core ``a716e2fc`` or newer (sidebar and top bar
+include ``main_sidebar_toggle.html`` and ``main_theme_switch.html``).
+
+Templates:
+
+- Removed, core is used: ``projects_list_table.html`` and
+  ``sessions_list.html`` overrides (core layout), ``users_groups_cards.html``.
+- ``session_content.html``: core plus ``session_data_download.html`` (new,
+  the old Data Download card); core's ``session_data_card.html`` is not
+  shown.
+- ``booking_form.html``: core plus a mail hint under Description.
+- ``user_form.html``: core plus the "Invoice information" button
+  (section 12).
+- ``booking_calendar.html``: core plus a Hide/Show slots link and weeks
+  starting on Monday.
+- ``main_left_sidebar.html``, ``main_topbar.html``: core plus the SLL
+  links and logo; the raw "Bookings" table link stays in the sidebar.
+- ``dashboard_right.html``: core's news card added; the SLL dashboards
+  stay for now.
+
+Fix script ``scripts/20260921_fix_sll_missing_configs.py``:
+
+- ``config:registration`` (registration form with Order Portal fields;
+  invoice fields required for PIs and copied to ``user.extra['invoice']``
+  on approval). Needs the core registration PR.
+- ``form:puck_gridbox`` with a ``user`` field (owner of the gridbox).
+- ``config:resources`` is merged, no longer replaced, so dashboards set on
+  the Resources page are kept.
+- News project created if missing.
+- "Grids Storage" removed from the projects entries menu (gridboxes live
+  on the Pucks page now).
+- ``experiment_forms`` set for the microscopes with display mode
+  ``embedded``. Which fields the ``experiment`` form should have is still
+  open: the 0.6.2 form is too big for the booking dialog.
+
+New script ``scripts/20261215_migrate_pucks.py``: deletes the
+``OLD_PUCK*`` pucks and copies the old ``grids_storage`` rows into the
+gridboxes of the kept pucks. Dry run by default, ``--apply`` writes.
+
 Checklist
 =========
 
@@ -1012,7 +1068,7 @@ Checklist
 - [x] Correct section 2's guidance on ``sessions_config``'s ``counters``
       section - it is live, load-bearing state (session code
       auto-numbering), not safe to archive/delete as originally written
-- [ ] BLOCKER: new bookings are saved with ``extra: null``
+- [x] BLOCKER (fixed in core, PR #184): new bookings are saved with ``extra: null``
       (``booking_form.html``: ``{{ booking.extra|tojson }}`` is ``null`` for new
       bookings, sent as ``booking.extra`` since d41d874, 2025-10-20)
       -> invoice period page crashes (``Booking.__getExtra``: ``self.extra.get``).
@@ -1023,9 +1079,11 @@ Checklist
 - [x] Invoice data stored in EMhub instead of the Portal (section 12)
 - [x] University of a PI as code from the form ``universities``, used in
       the invoices and the "All PIs Usage" report (section 15)
-- [ ] Go-live BLOCKER: users/PIs can't save their own profile or
+- [x] Go-live BLOCKER (fixed in core, PR #185): users/PIs can't save their own profile or
       password (core ``update_user_form`` reads the disabled status
       field) - core fix or SLL workaround before go-live
+- [ ] Run ``scripts/20261215_migrate_pucks.py --apply`` at go-live
+- [ ] Decide the fields of the ``experiment`` form (Head of Unit)
 - [ ] Remove ``SLL_PORTAL_API``, Portal menu and Portal code when the
       Portal is shut down
  
