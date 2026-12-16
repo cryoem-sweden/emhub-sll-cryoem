@@ -240,15 +240,190 @@ UNIVERSITIES = {
     ]
 }
 
+# Subjects of the Order Portal registration form (names as in the Portal,
+# read 2026-12-10), for the funders' reports.
+REGISTRATION_SUBJECTS = [
+    "Natural sciences",
+    "- Mathematics",
+    "- Computer and Information Sciences",
+    "- Physical Sciences",
+    "- Chemical Sciences",
+    "- Earth and Related Environmental Sciences",
+    "- Biological Sciences",
+    "- Other Natural Sciences",
+    "Engineering and Technology",
+    "- Civil Engineering",
+    "- Electrical Engineering, Electronic Engineering, Information Engineering",
+    "- Mechanical Engineering",
+    "- Chemical Engineering",
+    "- Materials Engineering",
+    "- Medical Engineering",
+    "- Environmental Engineering",
+    "- Environmental Biotechnology",
+    "- Industrial Biotechnology",
+    "- Nano-technology",
+    "- Other Engineering and Technologies",
+    "Medical and Health Sciences",
+    "- Basic Medicine",
+    "- Clinical Medicine",
+    "- Health Sciences",
+    "- Medical Biotechnology",
+    "- Other Medical and Health Sciences",
+    "Agricultural Sciences",
+    "- Agricultural, Forestry and Fisheries",
+    "- Animal and Dairy Science",
+    "- Veterinary Science",
+    "- Agricultural Biotechnology",
+    "- Other Agricultural Sciences",
+    "Social Sciences",
+    "- Psychology",
+    "- Economics and Business",
+    "- Educational Sciences",
+    "- Sociology",
+    "- Law",
+    "- Political Science",
+    "- Social and Economic Geography",
+    "- Media and Communications",
+    "- Other Social Sciences",
+    "Humanities",
+    "- History and Archaeology",
+    "- Languages and Literature",
+    "- Philosophy, Ethics and Religion",
+    "- Arts",
+    "- Other Humanities",
+]
+
+# Public registration page of core (content 'user_registration', requests
+# reviewed in 'registration_requests'), with the fields of the Order Portal
+# registration form. On approval, 'user_extra' copies the invoice fields into
+# user.extra['invoice'] (keys as INVOICE_FIELDS in data_content.py): the
+# free text if given (university not in the list, 'Other'), else the code
+# from 'universities'.
+# EMhub keeps one university and department per PI, so the Portal's separate
+# invoice university/department fields are left out.
+CONFIG_REGISTRATION = {
+    "title": "Register new account",
+    "description": (
+        "<p>To use the facility you need an account in EMhub. Your email "
+        "address is your account name. <b>Use your institutional email "
+        "address</b>, rather than your personal Google, Yahoo or similar "
+        "address.</p>"
+        "<p>The facility staff will review your account details. When your "
+        "account is enabled, you will receive an email about setting your "
+        "password.</p>"
+        "<p>If you are <b>not a PI</b>, enter your PI below. The invoice "
+        "reference and address are only needed from PIs.</p>"
+        # Privacy (GDPR) text: only after the legal department / DPO has
+        # given one (Gerrit, 2026-12-14).
+    ),
+    "params": [
+        {"id": "university", "label": "University", "required": True,
+         "enum": {"display": "combo", "choices": [
+             {"value": u["value"], "label": f"{u['value']} ({u['label']})"}
+             for u in UNIVERSITIES["params"]] + ["Other"]}},
+        {"id": "university_other", "label": "University (not in the list)",
+         "help": "Full name of your university if you chose Other"},
+        {"id": "department", "label": "Department",
+         "help": "University department, company section, group, or similar"},
+        {"id": "is_pi", "label": "Principal Investigator", "type": "bool"},
+        {"id": "pi_contact", "label": "Your PI", "required_unless": "is_pi",
+         "help": "Name and email of your PI, if you are not a PI"},
+        {"id": "orcid", "label": "ORCID",
+         "help": "Persistent digital identifier for researchers"},
+        {"id": "phone", "label": "Phone"},
+        {"id": "section_funders", "type": "label", "layout": "full",
+         "label": "Information required by our funders for reporting purposes"},
+        {"id": "gender", "label": "Gender",
+         "enum": {"display": "radio",
+                  "choices": ["Male", "Female", "Other"]}},
+        {"id": "subject", "label": "Subject",
+         "enum": {"display": "combo", "choices": REGISTRATION_SUBJECTS}},
+        {"id": "section_invoice", "type": "label", "layout": "full",
+         "label": "Invoice reference and address (only PIs)"},
+        # Required for PIs, as in INVOICE_FIELDS (data_content.py)
+        {"id": "invoice_reference", "label": "Invoice reference",
+         "required_if": "is_pi",
+         "help": "Reference code required on your invoices"},
+        {"id": "invoice_vat", "label": "Invoice VAT number",
+         "help": "VAT number of your university/company/organization"},
+        {"id": "invoice_address", "label": "Address", "type": "text",
+         "required_if": "is_pi"},
+        {"id": "invoice_zip", "label": "Zip code", "required_if": "is_pi"},
+        {"id": "invoice_city", "label": "City", "required_if": "is_pi"},
+        {"id": "invoice_country", "label": "Country", "default": "SE",
+         "required_if": "is_pi",
+         "help": "Two-letter country code, e.g. SE"},
+    ],
+    "user_extra": {
+        "invoice": {
+            "reference": "invoice_reference",
+            "vat": "invoice_vat",
+            # The free text first, so 'Other' is not stored when it is filled
+            "university": ["university_other", "university"],
+            "department": "department",
+            "address": "invoice_address",
+            "zip": "invoice_zip",
+            "city": "invoice_city",
+            "country": "invoice_country",
+        }
+    },
+}
+
+# Gridbox dialog of the Pucks page. As on emhub-dev (created by hand,
+# 2026-12-15), plus 'user': the owner of the gridbox. The ids gridbox_label,
+# sample, grid_position, sessions, atlas and EPU are the same as in the old
+# 'grids_storage' table, so scripts/20261215_migrate_pucks.py copies them.
+FORM_PUCK_GRIDBOX = {
+    "title": "Gridbox Info",
+    "sections": [
+        {
+            "label": "General",
+            "params": [
+                {"id": "gridbox_label", "label": "GridBox Label"},
+                {"id": "user", "label": "User", "type": "custom",
+                 "template": "param_select_user.html"},
+                {"id": "sample", "label": "Sample"},
+                {"id": "status", "label": "Status",
+                 "enum": {"choices": ["reserved", "shipping"],
+                          "display": "radio"}},
+                {"id": "storage_date", "label": "Storage Date", "type": "date"},
+                {"id": "grid_position", "label": "Grid Position",
+                 "enum": {"choices": list(range(1, 13)), "display": "combo",
+                          "multiple": True}},
+                {"id": "sessions", "label": "Session(s)"},
+                {"id": "atlas", "label": "Atlas", "type": "bool"},
+                {"id": "EPU", "label": "EPU", "type": "bool"},
+                {"id": "grid_manufacturer", "label": "Grid Manufacturer",
+                 "enum": {"choices": ["Quantifoil", "C-Flat", "Other"],
+                          "display": "radio"}},
+                {"id": "grid_material", "label": "Grid Material",
+                 "enum": {"choices": ["Copper", "Gold", "Other"],
+                          "display": "radio"}},
+                {"id": "film_material", "label": "Support Film"},
+                {"id": "buffer", "label": "Buffer Conditions"},
+                {"id": "vitrification", "label": "Vitrification Parameters"},
+            ]
+        },
+    ] + [
+        {"label": f"Grid {i}",
+         "params": [{"id": f"grid{i}_comments", "label": f"Grid {i} Comments",
+                     "type": "text"}]}
+        for i in range(1, 13)
+    ]
+}
+
 NEW_CONFIGS = {
     "config:permissions": CONFIG_PERMISSIONS,
     "config:reports": CONFIG_REPORTS,
     "config:users": CONFIG_USERS,
-    "config:resources": CONFIG_RESOURCES,
     "universities": UNIVERSITIES,
+    "config:registration": CONFIG_REGISTRATION,
+    "form:puck_gridbox": FORM_PUCK_GRIDBOX,
 }
 # config:sessions is handled separately by update_sessions_create_session()
-# below (a merge, not a blind replace like the ones above).
+# below (a merge, not a blind replace like the ones above). The same for
+# config:resources in update_resources(), so the dashboards and other keys
+# set in the Resources page are kept.
 
 # ---------------------------------------------------------------------------
 # Existing config forms that need extra data
@@ -297,7 +472,8 @@ def update_sessions_create_session(dc, forms):
     log(f"     Done. create_session -> {json.dumps(SESSIONS_CREATE_SESSION)}")
 
 def update_projects_display_table(dc, forms):
-    """ Merge display_table into config:projects without touching other keys. """
+    """ Merge display_table into config:projects without touching other keys,
+    and remove 'Grids Storage' from the entries menu. """
     log(Color.green(">>> Updating config:projects.display_table..."))
     form = forms.get('config:projects')
     if form is None:
@@ -305,9 +481,44 @@ def update_projects_display_table(dc, forms):
         return
     definition = dict(form['definition'])  # keep entries_menu, entries, etc.
     definition['display_table'] = CONFIG_PROJECTS_DISPLAY_TABLE
+    # "Grids Storage" leaves the entries menu (decision 2026-10-09): gridboxes
+    # are on the Pucks page now; old grids_storage entries stay in the DB.
+    # Menu items are [entry_type, label] pairs, [] is a divider.
+    definition['entries_menu'] = [e for e in definition.get('entries_menu', [])
+                                  if not e or e[0] != 'grids_storage']
     form['definition'] = definition
     dc.request('update_form', jsonData={'attrs': form})
-    log(f"     Done. display_table -> {json.dumps(CONFIG_PROJECTS_DISPLAY_TABLE)}")
+    log(f"     Done. display_table -> {json.dumps(CONFIG_PROJECTS_DISPLAY_TABLE)}, "
+        f"entries_menu without grids_storage")
+
+def update_resources(dc, forms):
+    """ Merge CONFIG_RESOURCES into config:resources without touching any
+    other key (e.g. 'dashboards' from the Resources page). """
+    log(Color.green(">>> Merging config:resources..."))
+    form = forms.get('config:resources')
+    if form is None:
+        log(Color.bold("     - config:resources doesn't exist yet, creating it"))
+        formData = {'name': 'config:resources', 'definition': CONFIG_RESOURCES}
+        dc.request('create_form', jsonData={'attrs': formData})
+        return
+    definition = dict(form['definition'])
+    definition.update(CONFIG_RESOURCES)
+    form['definition'] = definition
+    dc.request('update_form', jsonData={'attrs': form})
+    log(f"     Done. {json.dumps(CONFIG_RESOURCES)}")
+
+def create_news_project(dc):
+    """ The News page and the Dashboard banners need a project with status
+    'special:news'; the 0.6.2 DB has none. The server makes the logged-in
+    user (EMHUB_USER) the owner; only managers can create special projects. """
+    log(Color.green(">>> Checking the News project..."))
+    if dc.request('get_projects', jsonData={
+            'condition': 'status="special:news"'}).json():
+        log(Color.warn("     - exists, kept"))
+        return
+    dc.request('create_project', jsonData={'attrs': {
+        'status': 'special:news', 'title': 'News Project'}})
+    log(Color.bold("     - Created"))
 
 def update_configs():
     with open_client() as dc:
@@ -327,7 +538,13 @@ def update_configs():
 
         update_sessions_create_session(dc, forms)
         update_projects_display_table(dc, forms)
+        update_resources(dc, forms)
+        create_news_project(dc)
 
+        # Experiment panel of the booking dialog (form 'experiment') for the
+        # microscopes. Core needs a display mode per resource ('modal': a
+        # "Describe experiment" button with its own dialog; 'embedded': the
+        # fields inside the booking dialog), else it leaves the resource out.
         log(Color.green(">>> Updating config:bookings with experiment_forms..."))
         bookings_form = forms.get('config:bookings')
         if bookings_form is None:
@@ -335,7 +552,8 @@ def update_configs():
         else:
             definition = dict(bookings_form['definition'])  # keep existing 'display', etc.
             definition['experiment_forms'] = {
-                name: 'experiment' for name in MICROSCOPE_RESOURCE_NAMES
+                name: {'form': 'experiment', 'display': 'modal'}
+                for name in MICROSCOPE_RESOURCE_NAMES
             }
             bookings_form['definition'] = definition
             dc.request('update_form', jsonData={'attrs': bookings_form})
