@@ -30,14 +30,23 @@
                             </li>
 
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ url_for_content('sessions_list', days=100000) }}"> {# SLL: all sessions #}
+                                <a class="nav-link" href="{{ url_for_content('sessions_list') }}">
                                     <i class="fas fa-clipboard-list"></i>Sessions</a>
                             </li>
+
+                            {% if view_issue_report %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="javascript:showIssueReport()">
+                                    <i class="fas fa-life-ring"></i>Instrument Help</a>
+                            </li>
+                            {% endif %}
 
                             <li class="nav-item">
                                 <a class="nav-link" href="{{ url_for_content('applications') }}">
                                     <i class="fas fa-rocket"></i>Applications</a>
                             </li>
+
+                            {% if current_user.is_manager %}
 
                             <li class="nav-item">
                                 <a class="nav-link" href="{{ url_for_content('invoice_periods_list') }}">
@@ -52,18 +61,35 @@
                                     <li class="nav-item">
                                         <a class="nav-link" href="{{ url_for_content('report_microscopes_usage') }}">Microscopes Usage</a>
                                     </li>
-                                    {% if current_user.is_manager %}
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="{{ url_for_content('report_labs_activity') }}">Labs Activity</a>
+                                    </li>
+
                                     <li class="nav-item">
                                         <a class="nav-link" href="{{ url_for_content('report_pis_usage') }}">All PIs Usage</a>
                                     </li>
-                                    {% endif %}
                                 </ul>
                             </div>
 
-                            {# SLL: Pucks links to the new 'pucks' page (core links 'grids_storage'); shown with view_pucks, as in core #}
+                            <!-- News -->
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for_content('news', display='table') }}">
+                                    <i class="fas fa-newspaper"></i>News</a>
+                            </li>
+
+                            {# SLL: Inventories only for managers (core: everyone with 'inventories' access) #}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for_content('inventories') }}">
+                                    <i class="fas fa-warehouse"></i>Inventories</a>
+                            </li>
+
+                            {% endif %}
+
+                            {# SLL: no 'Data Processing' link, EMhub processing is not used here #}
+
                             {% if view_pucks %}
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ url_for_content('pucks') }}">
+                                <a class="nav-link" href="{{ url_for_content('pucks', pucks_range='1-999') }}">
                                     <i class="fas fa-bowling-ball"></i>Pucks</a>
                             </li>
                             {% endif %}
@@ -101,23 +127,29 @@
                         <ul class="nav flex-column submenu">
 
                             <!-- Users -->
-                            <a class="nav-link" href="#" data-toggle="collapse" aria-expanded="false" data-target="#submenu-users" aria-controls="submenu-users">
-                                    <i class="fas fa-f fa-users"></i>Users</a>
-                            <div id="submenu-users" class="collapse submenu" style="">
-                                <ul class="nav flex-column">
-                                    <li class="nav-item">
-                                        <a class="nav-link" href="{{ url_for_content('users_list') }}">All Users List</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" href="{{ url_for_content('users_groups') }}">User Groups</a>
-                                    </li>
-                                </ul>
-                            </div>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for_content('users_list') }}">
+                                    <i class="fas fa-users"></i>Users</a>
+                            </li>
+
+                            {% if view_registration_requests %}
+                            {# SLL: registration requests (core PR user-registration) #}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for_content('registration_requests') }}">
+                                    <i class="fas fa-user-plus"></i>Registrations</a>
+                            </li>
+                            {% endif %}
 
                             <!-- Resources -->
                             <li class="nav-item">
                                 <a class="nav-link" href="{{ url_for_content('resources_list') }}">
                                     <i class="fas fa-boxes"></i>Resources</a>
+                            </li>
+
+                            <!-- Notifications -->
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for_content('notifications') }}">
+                                    <i class="fas fa-envelope"></i>Notifications</a>
                             </li>
 
                             <!-- Logs -->
@@ -161,9 +193,9 @@
                             <div id="submenu-data-tables" class="collapse submenu" style="">
                                 <ul class="nav flex-column">
 
-{#                                    <li class="nav-item">#}
-{#                                        <a class="nav-link" href="{{ url_for_content('raw_booking_list') }}">Bookings</a>#}
-{#                                    </li>#}
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="{{ url_for_content('raw_booking_list') }}">Bookings</a>
+                                    </li>
 
                                     <li class="nav-item">
                                         <a class="nav-link" href="{{ url_for_content('raw_pucks_list') }}">Pucks</a>
@@ -196,10 +228,12 @@
 
                             </div>
 
-                        <a class="nav-link" href="{{ url_for_content('raw_forms_list') }}"> Forms</a>
+                        <a class="nav-link" href="{{ url_for_content('raw_forms_list') }}"><i class="fab fa-wpforms"></i> Forms</a>
 
-                        <a class="nav-link" href="{{ url_for_content('raw_user_issues') }}">User Issues</a>
+                        <a class="nav-link" href="{{ url_for_content('raw_user_issues') }}">User Issues</a> {# SLL: kept from the old core sidebar #}
 
+                        {# SLL: no 'Workers' and 'EMhub Configuration' (EMhub processing, not used here;
+                           they need config:hosts and an emwrap configuration) #}
                     </ul>
 
 
