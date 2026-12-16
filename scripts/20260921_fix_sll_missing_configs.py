@@ -552,7 +552,7 @@ def update_configs():
         else:
             definition = dict(bookings_form['definition'])  # keep existing 'display', etc.
             definition['experiment_forms'] = {
-                name: {'form': 'experiment', 'display': 'modal'}
+                name: {'form': 'experiment', 'display': 'embedded'}
                 for name in MICROSCOPE_RESOURCE_NAMES
             }
             bookings_form['definition'] = definition
