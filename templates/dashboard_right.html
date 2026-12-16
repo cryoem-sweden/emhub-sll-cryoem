@@ -4,6 +4,11 @@
 <div class="col-xl-9 col-lg-9 col-md-7 col-sm-12 col-12">
     <div class="influence-profile-content pills-regular">
 
+        {# SLL: news from core, only shown when there are active news #}
+        {% if news and news[0] %}
+            {% include 'dashboard_news.html' %}
+        {% endif %}
+
         <div class="row">
             {% for r in resources %}
                 {% if r.id in local_resources %}
